@@ -1,0 +1,28 @@
+name: Deploy OpenFaaS Function
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+
+      - name: Terraform Init
+        working-directory: terraform
+        run: terraform init
+
+      - name: Terraform Apply
+        working-directory: terraform
+        env:
+          TF_VAR_openfaas_url: ${{ secrets.OPENFAAS_URL }}
+          TF_VAR_openfaas_password: ${{ secrets.OPENFAAS_PASSWORD }}
+          TF_VAR_function_image: vedadweep/hello-python:latest
+          TF_VAR_function_name: hello-python
+        run: terraform apply -auto-approve
